@@ -139,6 +139,10 @@ Usage: ./nob [OPTIONS] [--] [ARGS]
 OPTIONS:
     --help
         Print this message and exit.
+    --clean
+        Clean the source tree.
+    --test
+        Build and run tests.
     --enable-compression
         Build the library with compression.
         Default: true
@@ -162,7 +166,6 @@ OPTIONS:
         Default: ar
     --cflags <str> ... --cflags <str> ...
         Additional Flags passed to the C Compiler
-
 ```
 
 ### Windows (mingw)
