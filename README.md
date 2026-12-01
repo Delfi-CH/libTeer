@@ -207,3 +207,51 @@ git clone https://github.com/Delfi-CH/libTeer.git
 cd libTeer
 cc nob.c -o nob-mingw -DTARGET_MINGW && ./nob-mingw --cc x86_64-w64-mingw32-gcc --ar x86_64-w64-mingw32-ar
 ```
+
+## License
+
+Unless stated otherwise, all code in this Repository is licensed under the GNU Lesser General Public License Verion 2.1.
+
+Code in the examples directory is licensed under the MIT License
+
+Code in the pkg directory are licensed under the BSD Zero Clause License (0BSD).
+
+Files in `include/thirdparty`, `thirdparty`, `zlib-1.3.2`, `bzip2-1.0.8`, `xz-5.8.4` and `zstd-1.5.7` are under their respective license (see below).
+
+### Dependencies
+
+- nob.h (include/thirdparty/nob.h):
+
+    Copyright (c) 2024 Alexey Kutepov
+
+    nob.h is available under the MIT license or Public Domain [(www.unlicense.org)](https://www.unlicense.org).
+
+- flag.h (include/thirdparty/flag.h):
+
+    Copyright (c) 2021 Alexey Kutepov
+
+    flag.h is licencesed under the MIT license.
+
+- zlib (libz)
+
+    (C) 1995-2026 Jean-loup Gailly and Mark Adler
+
+    zlib is licensed under the zlib license.
+
+- xz-utils (liblzma)
+
+    Copyright (C) The XZ Utils authors and contributors
+
+    liblzma is licensed under the BSD Zero Clause License (0BSD).
+
+- bzip2 (libbz2)
+
+    Copyright (C) 1996-2019 by Julian Seward.
+    
+    libbz2 is licensed under the bzip license, a modified version of the BSD Four Clause License (4BSD)
+
+- zstd (libzstd)
+
+    Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+
+    libzstd is available under the BSD Three Clause License (3BSD) or the General Public License Verion 2
