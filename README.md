@@ -74,7 +74,7 @@ int main(int argc, char **argv) {
 
 ## Building
 
-This project uses [nob.h (github.com/tsoding/nob.h)](https://github.com/tsoding/nob.h) as its build system.
+This project uses [nob.h (github.com/tsoding/nob.h)](https://github.com/tsoding/nob.h) as it's build system.
 
 ### Linux
 

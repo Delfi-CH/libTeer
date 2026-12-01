@@ -6,21 +6,25 @@ arch=('x86_64')
 url="https://github.com/Delfi-CH/libTeer"
 license=('LGPL-2.1-only')
 depends=('glibc' 'zlib' 'xz' 'bzip2' 'zstd')
-makedepends=('git' 'gcc' 'make' 'coreutils')
+makedepends=('gcc')
 provides=('libTeer')
 conflicts=('libTeer-git')
 
 source=("https://github.com/Delfi-CH/libTeer/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
+prepare() {
+    cd "$pkgname"-"$pkgver"
+    cc nob.c -o nob
+}
 
 build() {
     cd "$pkgname"-"$pkgver"
-    make OUTPUT=shared CC=gcc VERSION="$pkgver" OPTFLAGS=-O2
+    ./nob --enable-compression --enable-shared --disable-static --cc gcc --version "$pkgver"
 }
 
 package() {
     cd "$pkgname"-"$pkgver"
-    make install DESTDIR="$pkgdir"
+    ./nob --install --destdir "$pkgdir/"
     install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

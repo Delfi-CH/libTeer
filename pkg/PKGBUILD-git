@@ -6,7 +6,7 @@ arch=('x86_64')
 url="https://github.com/Delfi-CH/libTeer"
 license=('LGPL-2.1-only')
 depends=('glibc' 'zlib' 'xz' 'bzip2' 'zstd')
-makedepends=('git' 'gcc' 'make' 'coreutils')
+makedepends=('git' 'gcc')
 provides=('libTeer')
 conflicts=('libTeer')
 
@@ -18,15 +18,16 @@ pkgver() {
     printf 'r%s.%s' \
         "$(git rev-list --count HEAD)" \
         "$(git rev-parse --short HEAD)"
+    cc nob.c -o nob
 }
 
 build() {
     cd "$pkgname"
-    make OUTPUT=shared CC=gcc OPTFLAGS=-O2
+    ./nob --enable-compression --enable-shared --disable-static --cc gcc
 }
 
 package() {
     cd "$pkgname"
-    make install DESTDIR="$pkgdir"
+    ./nob --install --destdir "$pkgdir/"
     install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

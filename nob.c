@@ -250,6 +250,8 @@ int main(int argc, char **argv)
 {
     NOB_GO_REBUILD_URSELF(argc, argv);
 
+    const char *initial_working_directory = nob_get_current_dir_temp();
+
     bool *help = flag_bool("-help", false, "Print this message and exit.");
     bool *clean = flag_bool("-clean", false, "Clean the source tree.");
     bool *test = flag_bool("-test", false, "Build and run tests.");
@@ -260,6 +262,8 @@ int main(int argc, char **argv)
     bool *disable_shared = flag_bool("-disable-shared", false, "Dont build a shared library.");
     bool *enable_static = flag_bool("-enable-static", true, "Build a static library.");
     bool *disable_static = flag_bool("-disable-static", false, "Dont build a static library.");
+
+    char **version = flag_str("-version", "git", "Set the version string");
 
     char **cc_command = flag_str("-cc", "cc", "What C Compiler to use.");
     char **ar_command = flag_str("-ar", "ar", "What archiver to use.");
@@ -288,6 +292,8 @@ int main(int argc, char **argv)
 
     argc = flag_rest_argc();
     argv = flag_rest_argv();
+
+    flag_list_append(const char *, &cflags, temp_sprintf("-DLIBTEER_VERSION_STRING=\"%s\"", *version));
 
     if (*clean)
     {

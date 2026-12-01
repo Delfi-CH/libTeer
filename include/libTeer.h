@@ -124,7 +124,7 @@ typedef struct archive {
 // Functions
 
 /*
-    Get the current version string, returns a semver-like format for releases eg. (0.1.1) or the git commit hash.
+    Get the current version string, returns a semver-like format for releases eg. (0.1.1) or the string "git" for git builds.
 */
 char *libTeer_get_version();
 
