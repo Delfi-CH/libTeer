@@ -253,6 +253,7 @@ int main(int argc, char **argv)
     bool *help = flag_bool("-help", false, "Print this message and exit.");
     bool *clean = flag_bool("-clean", false, "Clean the source tree.");
     bool *test = flag_bool("-test", false, "Build and run tests.");
+    bool *install = flag_bool("-install", false, "Install the library.");
     bool *enable_compression = flag_bool("-enable-compression", true, "Build the library with compression.");
     bool *disable_compression = flag_bool("-disable-compression", false, "Build the library without compression.");
     bool *enable_shared = flag_bool("-enable-shared", true, "Build a shared library.");
@@ -262,6 +263,9 @@ int main(int argc, char **argv)
 
     char **cc_command = flag_str("-cc", "cc", "What C Compiler to use.");
     char **ar_command = flag_str("-ar", "ar", "What archiver to use.");
+    char **destdir = flag_str("-destdir", "/", "Where to install the library.");
+    char **prefix = flag_str("-prefix", "usr/", "Prefix for the system library directory.");
+    char **libdir = flag_str("-libdir", "lib/", "System library directory.");
     Flag_List cflags = {0};
     flag_list_append(const char *, &cflags, "-Wall");
     flag_list_append(const char *, &cflags, "-Werror");
@@ -314,6 +318,7 @@ int main(int argc, char **argv)
         delete_file("test.tar.gz");
         delete_file("test.tar.xz");
         delete_file("test.tar.bz2");
+        delete_file("test.tar.zstd");
         delete_file("libssp-0.dll");
         delete_file("libbz2-1.dll");
         delete_file("zlib1.dll");
@@ -360,6 +365,30 @@ int main(int argc, char **argv)
             return 1;
         if (run_tests(do_shared) != 0) 
             return 1;
+        exit(0);
+    }
+
+    if (*install) {
+        Cmd cmd = {0};
+        if (nob_file_exists("libTeer" DYNAMIC_OUTPUT_EXTENSION) == 0) {
+            nob_log(NOB_ERROR, "Build the library before installing it!");
+            exit(1);
+        }
+#ifdef _WIN32
+        nob_log(NOB_ERROR, "Not yet implemented");
+#elifdef TARGET_MINGW
+        nob_log(NOB_ERROR, "Not yet implemented");
+#else
+        cmd_append(&cmd, "install", "-d", temp_sprintf("%susr/include", *destdir));
+        if (!cmd_run(&cmd)) exit(1);
+        cmd_append(&cmd, "install", "-d", temp_sprintf("%s%s%s", *destdir, *prefix, *libdir));
+        if (!cmd_run(&cmd)) exit(1);
+        cmd_append(&cmd, "install", "-m", "644", "./include/libTeer.h", temp_sprintf("%susr/include/libTeer.h", *destdir));
+        if (!cmd_run(&cmd)) exit(1);
+        cmd_append(&cmd, "install", "-m", "644", "./libTeer.so", temp_sprintf("%s%s%slibTeer.so", *destdir, *prefix, *libdir));
+        if (!cmd_run(&cmd)) exit(1);
+
+#endif
         exit(0);
     }
 
