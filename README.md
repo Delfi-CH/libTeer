@@ -2,7 +2,7 @@
 
 library for working with ustar archives
 
-current version: v0.8.4
+current version: v0.8.5
 
 **Note:**
 
@@ -78,6 +78,23 @@ This project uses [nob.h (github.com/tsoding/nob.h)](https://github.com/tsoding/
 
 ### Linux
 
+#### Requirements
+
+- gcc/clang
+
+**For compression:** 
+
+- zlib-dev
+- liblzma-dev
+- libbz2-dev
+- libzstd-dev
+
+**For building a static library with compression:**
+
+- wget
+- GNU make
+- cmake
+
 #### Quickstart
 
 1. Install the required packages
@@ -114,24 +131,6 @@ cd libTeer
 cc nob.c -o nob && ./nob
 ```
 
-#### Requirements
-
-- gcc/clang
-
-**For compression:** 
-
-- zlib-dev
-- liblzma-dev
-- libbz2-dev
-- libzstd-dev
-
-**For building a static library with compression:**
-
-- wget
-- GNU autotools
-- GNU make
-- cmake
-
 #### Build options
 
 ```
@@ -143,6 +142,8 @@ OPTIONS:
         Clean the source tree.
     --test
         Build and run tests.
+    --install
+        Install the library.
     --enable-compression
         Build the library with compression.
         Default: true
@@ -158,12 +159,24 @@ OPTIONS:
         Default: true
     --disable-static
         Dont build a static library.
+    --version <str>
+        Set the version string
+        Default: git
     --cc <str>
         What C Compiler to use.
         Default: cc
     --ar <str>
         What archiver to use.
         Default: ar
+    --destdir <str>
+        Where to install the library.
+        Default: /
+    --prefix <str>
+        Prefix for the system library directory.
+        Default: usr/
+    --libdir <str>
+        System library directory.
+        Default: lib/
     --cflags <str> ... --cflags <str> ...
         Additional Flags passed to the C Compiler
 ```
@@ -184,7 +197,6 @@ OPTIONS:
 **For building a static library with compression:**
 
 - wget
-- GNU autotools
 - GNU make
 - cmake
 
@@ -193,5 +205,5 @@ OPTIONS:
 ```bash
 git clone https://github.com/Delfi-CH/libTeer.git
 cd libTeer
-cc nob.c -o nob -DTARGET_MINGW && ./nob --cc=x86_64-w64-mingw32-gcc
+cc nob.c -o nob-mingw -DTARGET_MINGW && ./nob-mingw --cc x86_64-w64-mingw32-gcc --ar x86_64-w64-mingw32-ar
 ```

@@ -36,6 +36,269 @@ char test_files[9][64] = {
     "test_unpack",
     "test_version",
 };
+size_t count = 0;
+
+int build_static_zlib(char *ar_command, const char *initial_working_directory)
+{
+    const char *url = "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz";
+    const char *archive = "zlib-1.3.2.tar.gz";
+    const char *srcdir = "zlib-1.3.2";
+    const char *output_archive = "thirdparty/libz.a";
+    const char *output_dir = "thirdparty/libz";
+#ifdef _WIN32
+    nob_log(NOB_ERROR, "Not yet implemented");
+    return 1;
+#else
+    Cmd cmd = {0};
+
+    if (file_exists(archive) == 0 && file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "wget", url);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "tar", "xzf", archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(output_archive) == 0)
+    {
+        if (!set_current_dir(srcdir))
+            return 1;
+        cmd_append(&cmd, "./configure");
+        if (!cmd_run(&cmd))
+            return 1;
+
+#ifdef TARGET_MINGW
+        cmd_append(&cmd, "make", "-s", "-f", "win32/Makefile.gcc", "PREFIX=x86_64-w64-mingw32-");
+        if (!cmd_run(&cmd))
+            return 1;
+#else
+        cmd_append(&cmd, "make");
+        if (!cmd_run(&cmd))
+            return 1;
+        cmd_append(&cmd, "make", "check", "-s");
+        if (!cmd_run(&cmd))
+            return 1;
+#endif
+
+        if (!set_current_dir(initial_working_directory))
+            return 1;
+        if (!mkdir_if_not_exists("thirdparty"))
+            return 1;
+        if (!copy_file(temp_sprintf("%s/libz.a", srcdir), output_archive))
+            return 1;
+    }
+
+    if (file_exists(output_dir) == 0) {
+        if (!mkdir_if_not_exists(output_dir))
+            return 1;
+        cmd_append(&cmd, ar_command, "x", temp_sprintf("--output=%s", output_dir), output_archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    return 0;
+#endif
+}
+
+int build_static_bzip2(char *ar_command, const char *initial_working_directory)
+{
+    const char *url = "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz";
+    const char *archive = "bzip2-1.0.8.tar.gz";
+    const char *srcdir = "bzip2-1.0.8";
+    const char *output_archive = "thirdparty/libbz2.a";
+    const char *output_dir = "thirdparty/libbz2";
+#ifdef _WIN32
+    nob_log(NOB_ERROR, "Not yet implemented");
+    return 1;
+#else
+    Cmd cmd = {0};
+
+    if (file_exists(archive) == 0 && file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "wget", url);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "tar", "xzf", archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(output_archive) == 0)
+    {
+        if (!set_current_dir(srcdir))
+            return 1;
+#ifdef TARGET_MINGW
+        cmd_append(&cmd, "make", "CC=x86_64-w64-mingw32-gcc", "AR=x86_64-w64-mingw32-ar", "RANLIB=x86_64-w64-mingw32-ranlib", "libbz2.a");
+        if (!cmd_run(&cmd))
+            return 1;
+#else
+        cmd_append(&cmd, "make");
+        if (!cmd_run(&cmd))
+            return 1;
+#endif
+
+        if (!set_current_dir(initial_working_directory))
+            return 1;
+        if (!mkdir_if_not_exists("thirdparty"))
+            return 1;
+        if (!copy_file(temp_sprintf("%s/libbz2.a", srcdir), output_archive))
+            return 1;
+    }
+
+    if (file_exists(output_dir) == 0) {
+        if (!mkdir_if_not_exists(output_dir))
+            return 1;
+        cmd_append(&cmd, ar_command, "x", temp_sprintf("--output=%s", output_dir), output_archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    return 0;
+#endif
+}
+
+int build_static_xz(char *ar_command, const char *initial_working_directory)
+{
+    const char *url = "https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.gz";
+    const char *archive = "xz-5.8.4.tar.gz";
+    const char *srcdir = "xz-5.8.4";
+    const char *output_archive = "thirdparty/liblzma.a";
+    const char *output_dir = "thirdparty/liblzma";
+#ifdef _WIN32
+    nob_log(NOB_ERROR, "Not yet implemented");
+    return 1;
+#else
+    Cmd cmd = {0};
+
+    if (file_exists(archive) == 0 && file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "wget", url);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "tar", "xzf", archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(output_archive) == 0)
+    {
+        if (!set_current_dir(srcdir))
+            return 1;
+#ifdef TARGET_MINGW
+        cmd_append(&cmd, "cmake", "-S", ".", "-B", "build-win64", "-G", "Ninja", "-DCMAKE_SYSTEM_NAME=Windows", "-DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc", "-DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_TESTING=OFF", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_PREFIX=/opt/mingw-liblzma");
+        if (!cmd_run(&cmd))
+            return 1;
+        cmd_append(&cmd, "cmake", "--build", "build-win64", "--parallel");
+        if (!cmd_run(&cmd))
+            return 1;
+#else
+        cmd_append(&cmd, "cmake", "-S", ".", "-B", "build", "-G", "Ninja", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_TESTING=OFF", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_PREFIX=/opt/mingw-liblzma");
+        if (!cmd_run(&cmd))
+            return 1;
+        cmd_append(&cmd, "cmake", "--build", "build", "--parallel");
+        if (!cmd_run(&cmd))
+            return 1;
+#endif
+
+        if (!set_current_dir(initial_working_directory))
+            return 1;
+        if (!mkdir_if_not_exists("thirdparty"))
+            return 1;
+#ifdef TARGET_MINGW
+        if (!copy_file(temp_sprintf("%s/build-win64/liblzma.a", srcdir), output_archive))
+            return 1;
+#else
+        if (!copy_file(temp_sprintf("%s/build/liblzma.a", srcdir), output_archive))
+            return 1;
+#endif
+    }
+
+    if (file_exists(output_dir) == 0) {
+        if (!mkdir_if_not_exists(output_dir))
+            return 1;
+        cmd_append(&cmd, ar_command, "x", temp_sprintf("--output=%s", output_dir), output_archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    return 0;
+#endif
+}
+
+int build_static_zstd(char *ar_command, const char *initial_working_directory)
+{
+    const char *url = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz";
+    const char *archive = "zstd-1.5.7.tar.gz";
+    const char *srcdir = "zstd-1.5.7";
+    const char *output_archive = "thirdparty/libzstd.a";
+    const char *output_dir = "thirdparty/libzstd";
+#ifdef _WIN32
+    nob_log(NOB_ERROR, "Not yet implemented");
+    return 1;
+#else
+    Cmd cmd = {0};
+
+    if (file_exists(archive) == 0 && file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "wget", url);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(srcdir) == 0 && file_exists(output_archive) == 0)
+    {
+        cmd_append(&cmd, "tar", "xzf", archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    if (file_exists(output_archive) == 0)
+    {
+        if (!set_current_dir(srcdir))
+            return 1;
+#ifdef TARGET_MINGW
+        cmd_append(&cmd, "make", "TARGET_SYSTEM=Windows", "CC=x86_64-w64-mingw32-gcc", "HAVE_ZLIB=0", "HAVE_LZMA=0", "HAVE_LZ4=0", "lib-release");
+        if (!cmd_run(&cmd))
+            return 1;
+#else
+        cmd_append(&cmd, "make", "HAVE_ZLIB=0", "HAVE_LZMA=0", "HAVE_LZ4=0");
+        if (!cmd_run(&cmd))
+            return 1;
+#endif
+
+        if (!set_current_dir(initial_working_directory))
+            return 1;
+        if (!mkdir_if_not_exists("thirdparty"))
+            return 1;
+        if (!copy_file(temp_sprintf("%s/lib/libzstd.a", srcdir), output_archive))
+            return 1;
+    }
+
+    if (file_exists(output_dir) == 0) {
+        if (!mkdir_if_not_exists(output_dir))
+            return 1;
+        cmd_append(&cmd, ar_command, "x", temp_sprintf("--output=%s", output_dir), output_archive);
+        if (!cmd_run(&cmd))
+            return 1;
+    }
+
+    return 0;
+#endif
+}
 
 void usage(FILE *stream)
 {
@@ -108,10 +371,43 @@ int build_compression_files(char *cc_command, Flag_List *cflags)
     return 0;
 }
 
-int link_static(char *ar_command)
+bool count_files(Nob_Walk_Entry entry)
+{
+    size_t *count = (size_t *)entry.data;
+    if (entry.type == FILE_REGULAR)
+    {
+        flag_list_append(const char *, &output_objects, temp_strdup(entry.path));
+        *count += 1;
+    }
+    return true;
+}
+
+int link_static(char *ar_command, bool do_compression)
 {
     Cmd cmd = {0};
     cmd_append(&cmd, ar_command, "rcs", "libTeer.a");
+    if (do_compression) {
+        if (!nob_walk_dir("thirdparty/libz", count_files, .data = &count))
+        return 1;
+    }
+    if (do_compression) {
+        if (!nob_walk_dir("thirdparty/liblzma", count_files, .data = &count))
+        return 1;
+    }
+    if (do_compression) {
+        if (!nob_walk_dir("thirdparty/libbz2", count_files, .data = &count))
+        return 1;
+    }
+    if (do_compression) {
+        if (!nob_walk_dir("thirdparty/libzstd", count_files, .data = &count))
+        return 1;
+    }
+    for (size_t j = 0; j < output_objects.count; ++j)
+    {
+        cmd_append(&cmd, output_objects.items[j]);
+    }
+    if (!cmd_run(&cmd))
+        return 1;
     return 0;
 }
 
@@ -166,7 +462,8 @@ int build_tests(char *cc_command)
 
 int prepare_tests(bool shared)
 {
-    if (nob_file_exists("libTeer" DYNAMIC_OUTPUT_EXTENSION) == 0) {
+    if (nob_file_exists("libTeer" DYNAMIC_OUTPUT_EXTENSION) == 0)
+    {
         nob_log(NOB_ERROR, "Build the library before testing it!");
         return 1;
     }
@@ -215,35 +512,26 @@ int prepare_tests(bool shared)
     return 0;
 }
 
-int run_tests(bool shared) {
+int run_tests(bool shared)
+{
     Cmd cmd = {0};
-    if (shared) {
+    if (shared)
+    {
         setenv("LD_LIBRARY_PATH", ".", 1);
     }
     for (int i = 0; i < ARRAY_LEN(test_files); ++i)
     {
 #ifdef _WIN32
-    cmd_append(&cmd, temp_sprintf("./%s.exe", test_files[i]));
+        cmd_append(&cmd, temp_sprintf("./%s.exe", test_files[i]));
 #elifdef TARGET_MINGW
-    cmd_append(&cmd, "wine", temp_sprintf("./%s.exe", test_files[i]));
+        cmd_append(&cmd, "wine", temp_sprintf("./%s.exe", test_files[i]));
 #else
-    cmd_append(&cmd, temp_sprintf("./%s", test_files[i]));
+        cmd_append(&cmd, temp_sprintf("./%s", test_files[i]));
 #endif
-    if (!cmd_run(&cmd))
-        return 1;
+        if (!cmd_run(&cmd))
+            return 1;
     }
     return 0;
-}
-
-bool count_files(Nob_Walk_Entry entry)
-{
-    size_t *count = (size_t *)entry.data;
-    if (entry.type == FILE_REGULAR)
-    {
-        flag_list_append(const char *, &output_objects, temp_strdup(entry.path));
-        *count += 1;
-    }
-    return true;
 }
 
 int main(int argc, char **argv)
@@ -301,16 +589,16 @@ int main(int argc, char **argv)
 #ifdef _WIN32
         nob_log(NOB_ERROR, "Not yet implemented");
 #else
-        cmd_append(&cmd, "rm", "-rf", "nob.old", "build", "libTeer.dll", "libTeer.so", "libTeer.def", "libTeer.dll.a");
+        cmd_append(&cmd, "rm", "-rf", "nob.old", "build", "libTeer.dll", "libTeer.so", "libTeer.def", "libTeer.dll.a", "zlib-1.3.2", "zlib-1.3.2.tar.gz", "thirdparty", "libTeer.a", "xz-5.8.4", "xz-5.8.4.tar.gz", "zstd-1.5.7", "zstd-1.5.7.tar.gz", "bzip2-1.0.8", "bzip2-1.0.8.tar.gz");
         if (!cmd_run(&cmd))
             exit(1);
 #endif
         for (int i = 0; i < ARRAY_LEN(test_files); ++i)
         {
 #ifdef _WIN32
-        delete_file(temp_sprintf("%s.exe", test_files[i]));
+            delete_file(temp_sprintf("%s.exe", test_files[i]));
 #else
-        delete_file(temp_sprintf("%s", test_files[i]));
+            delete_file(temp_sprintf("%s", test_files[i]));
 #endif
         }
         delete_file("foo.tar");
@@ -369,14 +657,16 @@ int main(int argc, char **argv)
             return 1;
         if (!procs_flush(&procs))
             return 1;
-        if (run_tests(do_shared) != 0) 
+        if (run_tests(do_shared) != 0)
             return 1;
         exit(0);
     }
 
-    if (*install) {
+    if (*install)
+    {
         Cmd cmd = {0};
-        if (nob_file_exists("libTeer" DYNAMIC_OUTPUT_EXTENSION) == 0) {
+        if (nob_file_exists("libTeer" DYNAMIC_OUTPUT_EXTENSION) == 0)
+        {
             nob_log(NOB_ERROR, "Build the library before installing it!");
             exit(1);
         }
@@ -386,16 +676,29 @@ int main(int argc, char **argv)
         nob_log(NOB_ERROR, "Not yet implemented");
 #else
         cmd_append(&cmd, "install", "-d", temp_sprintf("%susr/include", *destdir));
-        if (!cmd_run(&cmd)) exit(1);
+        if (!cmd_run(&cmd))
+            exit(1);
         cmd_append(&cmd, "install", "-d", temp_sprintf("%s%s%s", *destdir, *prefix, *libdir));
-        if (!cmd_run(&cmd)) exit(1);
+        if (!cmd_run(&cmd))
+            exit(1);
         cmd_append(&cmd, "install", "-m", "644", "./include/libTeer.h", temp_sprintf("%susr/include/libTeer.h", *destdir));
-        if (!cmd_run(&cmd)) exit(1);
+        if (!cmd_run(&cmd))
+            exit(1);
         cmd_append(&cmd, "install", "-m", "644", "./libTeer.so", temp_sprintf("%s%s%slibTeer.so", *destdir, *prefix, *libdir));
-        if (!cmd_run(&cmd)) exit(1);
+        if (!cmd_run(&cmd))
+            exit(1);
 
 #endif
         exit(0);
+    }
+
+    if (!do_shared && !do_static) {
+        nob_log(NOB_ERROR, "Cant build nothing! Build either a static library, shared library or both!");
+        exit(2);
+    }
+
+    if (do_shared && !do_static) {
+        flag_list_append(const char *, &cflags, "-fsanitize=address");
     }
 
     Flag_List ldflags = {0};
@@ -449,7 +752,6 @@ int main(int argc, char **argv)
     if (!procs_flush(&procs))
         return 1;
 
-    size_t count = 0;
     if (!nob_walk_dir("build", count_files, .data = &count))
         return 1;
 
@@ -458,9 +760,22 @@ int main(int argc, char **argv)
         if (link_dynamic(*cc_command, &ldflags) != 0)
             return 1;
     }
-    else
+
+    if (do_static)
     {
-        if (link_static(*ar_command) != 0)
+        if (do_compression)
+        {
+            if (build_static_zlib(*ar_command, initial_working_directory) != 0)
+                return 1;
+            if (build_static_bzip2(*ar_command, initial_working_directory) != 0)
+                return 1;
+            if (build_static_xz(*ar_command, initial_working_directory) != 0)
+                return 1;
+            if (build_static_zstd(*ar_command, initial_working_directory) != 0)
+                return 1;
+        }
+
+        if (link_static(*ar_command, do_compression) != 0)
             return 1;
     }
 
