@@ -447,6 +447,7 @@ int build_tests(char *cc_command)
     flag_list_append(const char *, &cflags, "-pedantic");
     flag_list_append(const char *, &cflags, "-L.");
     flag_list_append(const char *, &cflags, "-lTeer");
+    flag_list_append(const char *, &cflags, "-fsanitize=address");
     for (int i = 0; i < ARRAY_LEN(test_files); ++i)
     {
 #ifdef _WIN32
