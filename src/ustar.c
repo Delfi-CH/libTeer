@@ -394,7 +394,7 @@ LibTeer_Archive *libTeer_raw_data_to_archive_structure(LibTeer_Generic_Data_Buff
     }
 
     if ((data->length) % LIBTEER_RECORD_LENGTH != 0) {
-        eprintf("Not a tar file, filelength not divisible by %d! Actual length: %ld\n", LIBTEER_RECORD_LENGTH, data->length);
+        eprintf("Not a tar file, filelength not divisible by %d! Actual length: %zu\n", LIBTEER_RECORD_LENGTH, data->length);
         return NULL;
     }
 

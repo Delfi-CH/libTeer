@@ -23,6 +23,14 @@
 #define DYNAMIC_OUTPUT_EXTENSION ".so"
 #endif
 
+#ifdef TARGET_MINGW
+#define DEFAULT_CC "x86_64-w64-mingw32-gcc"
+#define DEFAULT_AR "x86_64-w64-mingw32-ar"
+#else
+#define DEFAULT_CC "cc"
+#define DEFAULT_AR "ar"
+#endif
+
 Procs procs = {0};
 Flag_List output_objects = {0};
 char test_files[9][64] = {
@@ -415,14 +423,15 @@ int link_dynamic(char *cc_command, Flag_List *ldflags)
 {
     Cmd cmd = {0};
     cmd_append(&cmd, cc_command, "-shared");
-    for (size_t i = 0; i < ldflags->count; ++i)
-    {
-        cmd_append(&cmd, ldflags->items[i]);
-    }
 
     for (size_t j = 0; j < output_objects.count; ++j)
     {
         cmd_append(&cmd, output_objects.items[j]);
+    }
+
+    for (size_t i = 0; i < ldflags->count; ++i)
+    {
+        cmd_append(&cmd, ldflags->items[i]);
     }
 
     cmd_append(&cmd, "-o", "libTeer" DYNAMIC_OUTPUT_EXTENSION);
@@ -447,7 +456,9 @@ int build_tests(char *cc_command)
     flag_list_append(const char *, &cflags, "-pedantic");
     flag_list_append(const char *, &cflags, "-L.");
     flag_list_append(const char *, &cflags, "-lTeer");
-    flag_list_append(const char *, &cflags, "-fsanitize=address");
+    #if !defined _WIN32 && !defined TARGET_MINGW
+        flag_list_append(const char *, &cflags, "-fsanitize=address");
+    #endif
     flag_list_append(const char *, &cflags, "-ggdb");
     for (int i = 0; i < ARRAY_LEN(test_files); ++i)
     {
@@ -555,8 +566,8 @@ int main(int argc, char **argv)
 
     char **version = flag_str("-version", "git", "Set the version string");
 
-    char **cc_command = flag_str("-cc", "cc", "What C Compiler to use.");
-    char **ar_command = flag_str("-ar", "ar", "What archiver to use.");
+    char **cc_command = flag_str("-cc", DEFAULT_CC, "What C Compiler to use.");
+    char **ar_command = flag_str("-ar", DEFAULT_AR, "What archiver to use.");
     char **destdir = flag_str("-destdir", "/", "Where to install the library.");
     char **prefix = flag_str("-prefix", "usr/", "Prefix for the system library directory.");
     char **libdir = flag_str("-libdir", "lib/", "System library directory.");
@@ -699,9 +710,11 @@ int main(int argc, char **argv)
         exit(2);
     }
 
+    #if !defined _WIN32 && !defined TARGET_MINGW
     if (do_shared && !do_static) {
         flag_list_append(const char *, &cflags, "-fsanitize=address");
     }
+    #endif
 
     Flag_List ldflags = {0};
     if (do_shared && do_compression)

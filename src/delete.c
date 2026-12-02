@@ -131,11 +131,7 @@ int libTeer_basic_delete(const char *archive_name, const char *filename)
     free(initial_records);
 
     if (copied != final_record_count) {
-        #ifdef _WIN32
-            eprintf("Did not copy right amount of data, expected %lld, got %lld\n", final_record_count, copied);
-        #else
-            eprintf("Did not copy right amount of data, expected %ld, got %ld\n", final_record_count, copied);
-        #endif
+        eprintf("Did not copy right amount of data, expected %zu, got %zu\n", final_record_count, copied);
         free(final_records);
         return 1;
     }

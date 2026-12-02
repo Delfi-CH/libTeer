@@ -73,7 +73,7 @@ void libTeer_print_archive_structure(LibTeer_Archive *archive) {
     if (archive == NULL) return;
     printf("Archive Format: %s\n", libTeer_file_format_enum_to_string(archive->format));
     printf("Compression: %s\n", libTeer_compression_mode_enum_to_string(archive->compression_mode));
-    printf("File count: %ld\n", archive->file_count);
+    printf("File count: %zu\n", archive->file_count);
     for (size_t i = 0; i < archive->file_count; i++) {
         switch (archive->files[i].header.format)
         {
