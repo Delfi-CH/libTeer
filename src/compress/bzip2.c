@@ -176,7 +176,7 @@ int libTeer_bzip2_compress_file(const char *infile, const char *outfile, int com
 }
 
 
-struct decompressed_buffer *libTeer_bzip2_decompress_buffer(const char *filename) {
+LibTeer_Generic_Data_Buffer *libTeer_bzip2_decompress_buffer(const char *filename) {
     if (filename == NULL) {
         return NULL;
     }
@@ -196,13 +196,8 @@ struct decompressed_buffer *libTeer_bzip2_decompress_buffer(const char *filename
         return NULL;
     }
 
-    size_t data_length = 1;
-    char *data = malloc(data_length * sizeof(char));
-    if (data == NULL) {
-        eprintf("Failed to allocate memory!\n");
-        fclose(f);
-        return NULL;
-    }
+    size_t data_length = 0;
+    char *data = NULL;
     char buf[LIBTEER_COMPRESSION_BUFFER_SIZE];
     size_t read;
 
@@ -245,13 +240,13 @@ struct decompressed_buffer *libTeer_bzip2_decompress_buffer(const char *filename
         free(data);
         return NULL;
     }
-    struct decompressed_buffer *dbuf = malloc(sizeof(struct decompressed_buffer));
+    LibTeer_Generic_Data_Buffer *dbuf = malloc(sizeof(LibTeer_Generic_Data_Buffer));
     if (dbuf == NULL) {
         eprintf("Failed to allocate memory!\n");
         free(data);
         return NULL;
     }
     dbuf->data = data;
-    dbuf->lentgh = data_length;
+    dbuf->length = data_length;
     return dbuf;
 }

@@ -39,6 +39,7 @@ struct ustar_headerlist *get_ustar_headers_of_file(const char *filename);
 void free_ustar_headerlist(struct ustar_headerlist *list);
 void free_directory_list(LibTeer_Filelist *list);
 char *get_tmpdir_path();
-struct decompressed_buffer *load_normal_file_to_buffer(const char *filename);
+LibTeer_Generic_Data_Buffer *load_normal_file_to_buffer(const char *filename);
+size_t parse_octal(const char *s, size_t n);
 
 #endif

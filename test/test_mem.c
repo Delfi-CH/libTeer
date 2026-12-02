@@ -5,25 +5,27 @@
 
 int main() {
     printf("Reading foo.tar.bz2 into memory...\n");
-    struct decompressed_buffer *buf = libTeer_bzip2_decompress_buffer("foo.tar.bz2");
+    LibTeer_Generic_Data_Buffer *buf = libTeer_bzip2_decompress_buffer("foo.tar.bz2");
     if (buf == NULL) {
         eprintf("Failed to read from buffer!\n");
         return 1;
     }
-    for (int i = 0; i < buf->lentgh; i++) {
-        printf("%c", buf->data[i]);
-    }
+    printf("\n");
+    
+    LibTeer_Archive *ar1 = libTeer_raw_data_to_archive_structure(buf, BZIP2);
+    libTeer_print_archive_structure(ar1);
+    libTeer_free_archive_structure(ar1);
     free_decompressed_buffer(buf);
     printf("Reading foo.tar into memory...\n");
-    struct decompressed_buffer *buf2 = load_normal_file_to_buffer("foo.tar");
+    LibTeer_Generic_Data_Buffer *buf2 = load_normal_file_to_buffer("foo.tar");
     if (buf2 == NULL) {
         eprintf("Failed to read from buffer!\n");
         return 1;
     }
-    for (int i = 0; i < buf2->lentgh; i++) {
-        printf("%c", buf2->data[i]);
-    }
+    LibTeer_Archive *ar2 =libTeer_raw_data_to_archive_structure(buf2, AUTO_COMPRESSION);
+    libTeer_print_archive_structure(ar2);
     free_decompressed_buffer(buf2);
-    printf("\ndone\n");
+    libTeer_free_archive_structure(ar2);
+    printf("done\n");
     return 0;
 }

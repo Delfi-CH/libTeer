@@ -28,7 +28,7 @@ bool is_record_ustar_header(const char *record)
     if (record == NULL)
         return false;
 
-    return memcmp(record + 257, "ustar ", 6) == 0 || memcmp(record + 257, "ustar", 5) == 0;
+    return memcmp(record + 257, "ustar  ", 7) == 0 || memcmp(record + 257, "ustar", 5) == 0;
 }
 
 void print_ustar_header_info(LibTeer_UStarHeader *header)
@@ -373,4 +373,73 @@ void free_ustar_headerlist(struct ustar_headerlist *list) {
     }
     free(list->headers);
     free(list);
+}
+
+LibTeer_Archive *libTeer_raw_data_to_archive_structure(LibTeer_Generic_Data_Buffer *data, LibTeer_Compression_Mode compression_mode) {    
+    LibTeer_Compression_Mode used_mode = AUTO_COMPRESSION;
+    if (compression_mode < 0 || compression_mode > COMPRESSION_MODE_SIZE) {
+        eprintf("Compression code not in range! Use a value from %d to %d!\n", 0, COMPRESSION_MODE_SIZE -1);
+        return NULL;
+    }
+
+    if (compression_mode == 0) {
+        used_mode = NOCOMPRESS;
+    } else {
+        used_mode = compression_mode;
+    }
+    
+    if (data == NULL) {
+        eprintf("Data is Null!");
+        return NULL;
+    }
+
+    if ((data->length) % LIBTEER_RECORD_LENGTH != 0) {
+        eprintf("Not a tar file, filelength not divisible by %d! Actual length: %ld\n", LIBTEER_RECORD_LENGTH, data->length);
+        return NULL;
+    }
+
+    size_t file_count = 0;
+    LibTeer_FileData *fdata = NULL;
+    size_t total_records = (data->length) / LIBTEER_RECORD_LENGTH;
+    size_t i = 0;
+
+    while (i < total_records) {
+        char *record = data->data + i * LIBTEER_RECORD_LENGTH;
+        if (is_record_ustar_header(record)) {
+            file_count++;
+            LibTeer_UStarHeader *ustar_header = malloc(sizeof(LibTeer_UStarHeader));
+            if (ustar_header == NULL) {
+                free(fdata);
+                return NULL;
+            }
+            memcpy(ustar_header, record, LIBTEER_RECORD_LENGTH);
+            LibTeer_Header header = {0};
+            LibTeer_Header_Union header_union = {0};
+            header_union.ustar = ustar_header;
+            header.format = USTAR;
+            header.as = header_union;
+            LibTeer_FileData *tmp = realloc(fdata, sizeof(*fdata) * file_count);
+            if (tmp == NULL) {
+                free(ustar_header);
+                return NULL;
+            }
+            fdata = tmp;
+            fdata[file_count -1].header = header;
+            fdata[file_count -1].data_record_count = (parse_octal(ustar_header->file_size, 12) + LIBTEER_RECORD_LENGTH - 1) / LIBTEER_RECORD_LENGTH;
+            fdata[file_count -1].data_records = calloc(fdata[file_count -1].data_record_count, sizeof(LibTeer_Record));
+            memcpy(fdata[file_count -1].data_records, record + LIBTEER_RECORD_LENGTH, fdata[file_count -1].data_record_count * LIBTEER_RECORD_LENGTH);
+            i += 1 + fdata[file_count - 1].data_record_count;
+            continue;
+        }
+        i++;
+    }
+
+    LibTeer_Archive *archive = malloc(sizeof(LibTeer_Archive));
+    archive->format = USTAR;
+    archive->files = fdata;
+    archive->compression_mode = used_mode;
+    archive->file_count = file_count;
+    archive->files = fdata;
+
+    return archive;
 }

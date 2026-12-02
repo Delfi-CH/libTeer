@@ -41,6 +41,7 @@ typedef enum format
     PAX = 3, // Not yet implemented
     GNU = 4, // Not yet implemented
     OLDGNU = 5, // Not yet implemented
+    FORMAT_SIZE
 } LibTeer_File_Format;
 
 // Data structures
@@ -109,7 +110,7 @@ typedef struct filellist
 } LibTeer_Filelist;
 
 typedef struct file {
-    LibTeer_Header *header;
+    LibTeer_Header header;
     LibTeer_Record *data_records;
     size_t data_record_count;
 } LibTeer_FileData;
@@ -120,6 +121,11 @@ typedef struct archive {
     LibTeer_FileData *files;
     size_t file_count;
 } LibTeer_Archive;
+
+typedef struct data_buffer {
+    char *data;
+    size_t length;
+} LibTeer_Generic_Data_Buffer;
 
 // Functions
 
@@ -230,5 +236,15 @@ int libTeer_basic_delete(const char *archive_name, const char *filename);
     Free a filelist datastructure
 */
 void libTeer_free_directory_list(LibTeer_Filelist *list);
+
+LibTeer_Archive *libTeer_raw_data_to_archive_structure(LibTeer_Generic_Data_Buffer *data, LibTeer_Compression_Mode compression_mode);
+
+void libTeer_free_archive_structure(LibTeer_Archive *archive);
+
+void libTeer_print_archive_structure(LibTeer_Archive *archive);
+
+char *libTeer_file_format_enum_to_string(LibTeer_File_Format format);
+
+char *libTeer_compression_mode_enum_to_string(LibTeer_Compression_Mode compression_mode);
 
 #endif

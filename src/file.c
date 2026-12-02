@@ -88,30 +88,30 @@ LibTeer_Compression_Mode get_mode_from_filename(const char *filename)
     return return_mode;
 }
 
-struct decompressed_buffer *load_normal_file_to_buffer(const char *filename) {
-    if (filename == NULL) {
+LibTeer_Generic_Data_Buffer *load_normal_file_to_buffer(const char *filename)
+{
+    if (filename == NULL)
+    {
         return NULL;
     }
 
     FILE *f = fopen(filename, "rb");
-    if (f == NULL) {
+    if (f == NULL)
+    {
         eprintf("Failed to open file %s!\n", filename);
         return NULL;
     }
-    size_t data_length = 1;
-    char *data = malloc(data_length * sizeof(char));
-    if (data == NULL) {
-        eprintf("Failed to allocate memory!\n");
-        fclose(f);
-        return NULL;
-    }
+    size_t data_length = 0;
+    char *data = NULL;
     char buf[LIBTEER_COMPRESSION_BUFFER_SIZE];
     size_t read;
 
     bool error = false;
-    while ((read = fread(buf, 1, sizeof(buf), f)) > 0) {
+    while ((read = fread(buf, 1, sizeof(buf), f)) > 0)
+    {
         char *tmpbuf = realloc(data, data_length + read);
-        if (tmpbuf == NULL) {
+        if (tmpbuf == NULL)
+        {
             eprintf("Failed to allocate memory!\n");
             error = true;
             break;
@@ -123,17 +123,19 @@ struct decompressed_buffer *load_normal_file_to_buffer(const char *filename) {
 
     fclose(f);
 
-    if (error) {
+    if (error)
+    {
         free(data);
         return NULL;
     }
-    struct decompressed_buffer *dbuf = malloc(sizeof(struct decompressed_buffer));
-    if (dbuf == NULL) {
+    LibTeer_Generic_Data_Buffer *dbuf = malloc(sizeof(LibTeer_Generic_Data_Buffer));
+    if (dbuf == NULL)
+    {
         eprintf("Failed to allocate memory!\n");
         free(data);
         return NULL;
     }
     dbuf->data = data;
-    dbuf->lentgh = data_length;
+    dbuf->length = data_length;
     return dbuf;
 }
