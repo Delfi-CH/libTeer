@@ -549,8 +549,8 @@ int main(int argc, char **argv)
     bool *disable_compression = flag_bool("-disable-compression", false, "Build the library without compression.");
     bool *enable_shared = flag_bool("-enable-shared", true, "Build a shared library.");
     bool *disable_shared = flag_bool("-disable-shared", false, "Dont build a shared library.");
-    bool *enable_static = flag_bool("-enable-static", true, "Build a static library.");
-    bool *disable_static = flag_bool("-disable-static", false, "Dont build a static library.");
+    bool *enable_static = flag_bool("-enable-static", false, "Build a static library.");
+    bool *disable_static = flag_bool("-disable-static", true, "Dont build a static library.");
 
     char **version = flag_str("-version", "git", "Set the version string");
 
