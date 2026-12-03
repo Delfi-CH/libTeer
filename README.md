@@ -203,14 +203,14 @@ OPTIONS:
         Default: true
     --disable-zstd
         Build the library without zstd compression.
-    --use-system-zlib
-        Use the system zlib header / shared library.
-    --use-system-lzma
-        Use the system lzma header / shared library.
-    --use-system-bz2
-        Use the system bz2 header / shared library.
-    --use-system-zstd
-        Use the system zstd header / shared library.
+    --dont-use-system-zlib
+        Do not use the system zlib header / shared library.
+    --dont-use-system-lzma
+        Do not use the system lzma header / shared library.
+    --dont-use-system-bz2
+        Do not use the system bz2 header / shared library.
+    --dont-use-system-zstd
+        Do not use the system zstd header / shared library.
     --libz-shared-library-path <str>
         Path to search for the libz shared library object.
         Default: 

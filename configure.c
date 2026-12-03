@@ -84,10 +84,10 @@ struct build_config {
     bool rebuild_static_liblzma;
     bool rebuild_static_libzstd;
 
-    bool use_system_zlib;
-    bool use_system_libbz2;
-    bool use_system_liblzma;
-    bool use_system_libzstd;
+    bool dont_use_system_zlib;
+    bool dont_use_system_libbz2;
+    bool dont_use_system_liblzma;
+    bool dont_use_system_libzstd;
 
     char *libz_shared_lib_path;
     char *libbz2_shared_lib_path;
@@ -395,7 +395,7 @@ void print_config(struct build_config *conf) {
     if (conf->enable_gzip) {
         print("--------------------------------------------------------------------------------");
         print("Building with gzip compression: \033[32mYes\033[0m");
-        print("Using system libz: %s", conf->use_system_zlib ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
+        print("Using system libz: %s", !conf->dont_use_system_zlib ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
 
         if (conf->do_shared) {
             print("Searching for libz shared library object in: %s", conf->libz_shared_lib_path);
@@ -421,7 +421,7 @@ void print_config(struct build_config *conf) {
     if (conf->enable_lzma) {
         print("--------------------------------------------------------------------------------");
         print("Building with xz/lzma compression: \033[32mYes\033[0m");
-        print("Using system liblzma: %s", conf->use_system_liblzma ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
+        print("Using system liblzma: %s", !conf->dont_use_system_liblzma ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
         if (conf->do_shared) {
             print("Searching for liblzma shared library object in: %s", conf->liblzma_shared_lib_path);
             if (file_exists(temp_sprintf("%s/liblzma%s", conf->liblzma_shared_lib_path, conf->dynamic_library_output_extension)) == 1) {
@@ -446,7 +446,7 @@ void print_config(struct build_config *conf) {
     if (conf->enable_bzip2) {
         print("--------------------------------------------------------------------------------");
         print("Building with bzip2 compression: \033[32mYes\033[0m");
-        print("Using system libbz2: %s", conf->use_system_libbz2 ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
+        print("Using system libbz2: %s", !conf->dont_use_system_libbz2 ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
         if (conf->do_shared) {
             print("Searching for libbz2 shared library object in: %s", conf->libbz2_shared_lib_path);
             if (file_exists(temp_sprintf("%s/libbz2%s", conf->libbz2_shared_lib_path, conf->dynamic_library_output_extension)) == 1) {
@@ -471,7 +471,7 @@ void print_config(struct build_config *conf) {
     if (conf->enable_zstd) {
         print("--------------------------------------------------------------------------------");
         print("Building with zstd compression: \033[32mYes\033[0m");
-        print("Using system libzstd: %s", conf->use_system_libzstd ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
+        print("Using system libzstd: %s", !conf->dont_use_system_libzstd ? "\033[32mYes\033[0m": "\033[31mNo\033[0m");
         if (conf->do_shared) {
             print("Searching for libzstd shared library object in: %s", conf->libzstd_shared_lib_path);
             if (file_exists(temp_sprintf("%s/libzstd%s", conf->libzstd_shared_lib_path, conf->dynamic_library_output_extension)) == 1) {
@@ -559,10 +559,10 @@ bool write_config(struct build_config *conf, const char *initial_working_directo
         }
         if (conf->do_static) {
             sb_append_cstr(&sb, "#define GZIP_STATIC_PATH ");
-            sb_append_cstr(&sb, temp_sprintf("\"%s\""));
+            sb_append_cstr(&sb, temp_sprintf("\"thirdparty\""));
             sb_append_cstr(&sb, "\n");
         }
-        if (conf->use_system_zlib) {
+        if (!conf->dont_use_system_zlib) {
             sb_append_cstr(&sb, "#define ZLIB_HEADER <zlib.h>\n");
         } else {
             sb_append_cstr(&sb, "#define ZLIB_HEADER \"zlib.h\"\n");
@@ -578,10 +578,10 @@ bool write_config(struct build_config *conf, const char *initial_working_directo
         }
         if (conf->do_static) {
             sb_append_cstr(&sb, "#define BZIP2_STATIC_PATH ");
-            sb_append_cstr(&sb, temp_sprintf("\"%s\""));
+            sb_append_cstr(&sb, temp_sprintf("\"thirdparty\""));
             sb_append_cstr(&sb, "\n");
         }
-        if (conf->use_system_zlib) {
+        if (!conf->dont_use_system_zlib) {
             sb_append_cstr(&sb, "#define BZIP2_HEADER <bzlib.h>\n");
         } else {
             sb_append_cstr(&sb, "#define BZIP2_HEADER \"bzlib.h\"\n");
@@ -596,10 +596,10 @@ bool write_config(struct build_config *conf, const char *initial_working_directo
         }
         if (conf->do_static) {
             sb_append_cstr(&sb, "#define XZ_STATIC_PATH ");
-            sb_append_cstr(&sb, temp_sprintf("\"%s\""));
+            sb_append_cstr(&sb, temp_sprintf("\"thirdparty\""));
             sb_append_cstr(&sb, "\n");
         }
-        if (conf->use_system_zlib) {
+        if (!conf->dont_use_system_zlib) {
             sb_append_cstr(&sb, "#define XZ_HEADER <lzma.h>\n");
         } else {
             sb_append_cstr(&sb, "#define XZ_HEADER \"lzma.h\"\n");
@@ -614,10 +614,10 @@ bool write_config(struct build_config *conf, const char *initial_working_directo
         }
         if (conf->do_static) {
             sb_append_cstr(&sb, "#define ZSTD_STATIC_PATH ");
-            sb_append_cstr(&sb, temp_sprintf("\"%s\""));
+            sb_append_cstr(&sb, temp_sprintf("\"thirdparty\""));
             sb_append_cstr(&sb, "\n");
         }
-        if (conf->use_system_zlib) {
+        if (!conf->dont_use_system_zlib) {
             sb_append_cstr(&sb, "#define ZSTD_HEADER <zstd.h>\n");
         } else {
             sb_append_cstr(&sb, "#define ZSTD_HEADER \"zstd.h\"\n");
@@ -710,10 +710,10 @@ int main(int argc, char **argv) {
     bool *enable_zstd = flag_bool("-enable-zstd", true, "Build the library with zstd compression.");
     bool *disable_zstd = flag_bool("-disable-zstd", false, "Build the library without zstd compression.");;
 
-    flag_bool_var(&conf.use_system_zlib, "-use-system-zlib", false, "Use the system zlib header / shared library.");
-    flag_bool_var(&conf.use_system_liblzma, "-use-system-lzma", false, "Use the system lzma header / shared library.");
-    flag_bool_var(&conf.use_system_libbz2, "-use-system-bz2", false, "Use the system bz2 header / shared library.");
-    flag_bool_var(&conf.use_system_libzstd, "-use-system-zstd", false, "Use the system zstd header / shared library.");
+    flag_bool_var(&conf.dont_use_system_zlib, "-dont-use-system-zlib", false, "Do not use the system zlib header / shared library.");
+    flag_bool_var(&conf.dont_use_system_liblzma, "-dont-use-system-lzma", false, "Do not use the system lzma header / shared library.");
+    flag_bool_var(&conf.dont_use_system_libbz2, "-dont-use-system-bz2", false, "Do not use the system bz2 header / shared library.");
+    flag_bool_var(&conf.dont_use_system_libzstd, "-dont-use-system-zstd", false, "Do not use the system zstd header / shared library.");
 
     flag_str_var(&conf.libz_shared_lib_path, "-libz-shared-library-path", "", "Path to search for the libz shared library object.");
     flag_str_var(&conf.libbz2_shared_lib_path, "-libbz2-shared-library-path", "", "Path to search for the libbz shared library object.");
@@ -825,15 +825,15 @@ int main(int argc, char **argv) {
     }
 
     if (conf.host_is_posix) {
-        if (conf.use_system_zlib) conf.libz_shared_lib_path = "/usr/lib";
-        if (conf.use_system_liblzma) conf.liblzma_shared_lib_path = "/usr/lib";
-        if (conf.use_system_libbz2) conf.libbz2_shared_lib_path = "/usr/lib";
-        if (conf.use_system_libzstd) conf.libzstd_shared_lib_path = "/usr/lib";
+        if (!conf.dont_use_system_zlib) conf.libz_shared_lib_path = "/usr/lib";
+        if (!conf.dont_use_system_liblzma) conf.liblzma_shared_lib_path = "/usr/lib";
+        if (!conf.dont_use_system_libbz2) conf.libbz2_shared_lib_path = "/usr/lib";
+        if (!conf.dont_use_system_libzstd) conf.libzstd_shared_lib_path = "/usr/lib";
     } else if (conf.host_is_win32) {
-        if (conf.use_system_zlib) conf.libz_shared_lib_path = ".";
-        if (conf.use_system_liblzma) conf.liblzma_shared_lib_path = ".";
-        if (conf.use_system_libbz2) conf.libbz2_shared_lib_path = ".";
-        if (conf.use_system_libzstd) conf.libzstd_shared_lib_path = ".";
+        if (!conf.dont_use_system_zlib) conf.libz_shared_lib_path = ".";
+        if (!conf.dont_use_system_liblzma) conf.liblzma_shared_lib_path = ".";
+        if (!conf.dont_use_system_libbz2) conf.libbz2_shared_lib_path = ".";
+        if (!conf.dont_use_system_libzstd) conf.libzstd_shared_lib_path = ".";
     }
 
     print_config(&conf);
