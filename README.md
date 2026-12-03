@@ -74,13 +74,26 @@ int main(int argc, char **argv) {
 
 ## Building
 
-This project uses [nob.h (github.com/tsoding/nob.h)](https://github.com/tsoding/nob.h) as it's build system.
+This project uses a two-stage build using [nob.h](https://github.com/tsoding/nob.h).
+
+**Stage 1:**
+
+Build and run `configure` from `configure.c`. This creates `include/config.h`, which will be used in the second stage and the actual build of the library.
+
+`configure` takes arguments similar to shell-based configure scripts. For more info on the arguments see [Configuration options](https://github.com/Delfi-CH/libTeer#configuration-options).
+
+**Stage 2:**
+
+Build and run `nob` from `nob.c`. This builds the library with the options set in config.h.
+
+Next to building, `nob` can also remove all build artifacts, build & run tests aswell as install the library.
 
 ### Linux
 
 #### Requirements
 
-- gcc/clang
+- (g)cc/clang
+- (g)libc
 
 **For compression:** 
 
@@ -128,10 +141,91 @@ sudo pacman -S base-devel zlib xz bzip2 zstd
 ```bash
 git clone https://github.com/Delfi-CH/libTeer.git
 cd libTeer
-cc nob.c -o nob && ./nob
+cc configure.c -o configure
+./configure
+cc nob.c -o nob
+./nob
 ```
 
-#### Build options
+#### Configuration options
+
+```
+Usage: ./configure [OPTIONS] [--] [ARGS]
+OPTIONS:
+    --help
+        Print this message and exit.
+    --force
+        Forcefully overwrite configuration.
+    --enable-compression
+        Build the library with all compression libraries. Overwrites all other compression flags.
+        Default: true
+    --disable-compression
+        Build the library without any compression libraries. Overwrites all other compression flags.
+    --enable-shared
+        Build a shared library.
+        Default: true
+    --disable-shared
+        Dont build a shared library.
+    --enable-static
+        Build a static library.
+        Default: true
+    --disable-static
+        Dont build a static library.
+    --version <str>
+        Set the library version.
+        Default: git
+    --compiler-family <str>
+        Set the compiler family (available values: cc, gcc, clang, mingw-gcc, msvc, cl).
+        Default: cc
+    --path <str>
+        Path to the tool binaries. Leave empty to use $PATH.
+        Default: 
+    --prefix <str>
+        Prefix for the tools (e.g. x86_64-w64-mingw32-).
+        Default: 
+    --enable-gzip
+        Build the library with gzip compression.
+        Default: true
+    --disable-gzip
+        Build the library without gzip compression.
+    --enable-bzip2
+        Build the library with bzip2 compression.
+        Default: true
+    --disable-bzip2
+        Build the library without bzip2 compression.
+    --enable-xz
+        Build the library with xz/lzma compression.
+        Default: true
+    --disable-xz
+        Build the library without xz/lzma compression.
+    --enable-zstd
+        Build the library with zstd compression.
+        Default: true
+    --disable-zstd
+        Build the library without zstd compression.
+    --use-system-zlib
+        Use the system zlib header / shared library.
+    --use-system-lzma
+        Use the system lzma header / shared library.
+    --use-system-bz2
+        Use the system bz2 header / shared library.
+    --use-system-zstd
+        Use the system zstd header / shared library.
+    --libz-shared-library-path <str>
+        Path to search for the libz shared library object.
+        Default: 
+    --libbz2-shared-library-path <str>
+        Path to search for the libbz shared library object.
+        Default: 
+    --liblzma-shared-library-path <str>
+        Path to search for the liblzma shared library object.
+        Default: 
+    --libzstd-shared-library-path <str>
+        Path to search for the libzstd shared library object.
+        Default: 
+```
+
+#### Build Options
 
 ```
 Usage: ./nob [OPTIONS] [--] [ARGS]
@@ -144,24 +238,6 @@ OPTIONS:
         Build and run tests.
     --install
         Install the library.
-    --enable-compression
-        Build the library with compression.
-        Default: true
-    --disable-compression
-        Build the library without compression.
-    --enable-shared
-        Build a shared library.
-        Default: true
-    --disable-shared
-        Dont build a shared library.
-    --enable-static
-        Build a static library.
-        Default: true
-    --disable-static
-        Dont build a static library.
-    --version <str>
-        Set the version string
-        Default: git
     --cc <str>
         What C Compiler to use.
         Default: cc
@@ -205,7 +281,10 @@ OPTIONS:
 ```bash
 git clone https://github.com/Delfi-CH/libTeer.git
 cd libTeer
-cc nob.c -o nob-mingw -DTARGET_MINGW && ./nob-mingw --cc x86_64-w64-mingw32-gcc --ar x86_64-w64-mingw32-ar
+cc configure.c -o configure
+./configure --compiler-family mingw --prefix x86_64-w64-mingw32-
+cc nob.c -o nob
+./nob
 ```
 
 ## License

@@ -15,6 +15,9 @@ test_*
 !test/*.c
 thirdparty
 !include/**
+include/config.h
 nob*
+configure*
 !nob.c
+!configure.c
 !nob.h
