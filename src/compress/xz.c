@@ -1,7 +1,10 @@
-#include "../../include/libTeer.h"
-#include "../../include/libTeer/compress.h"
-#include "../../include/libTeer/private.h"
-#include <lzma.h>
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
+
+#ifdef ENABLE_XZ
+
+#include XZ_HEADER
 #include <stddef.h>
 #include <stdbool.h>
 
@@ -255,3 +258,4 @@ int libTeer_xz_compress_file(const char *infile, const char *outfile, int compre
 
     return result;
 }
+#endif

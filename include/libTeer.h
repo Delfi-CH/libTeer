@@ -1,3 +1,5 @@
+#include "config.h"
+
 #define LIBTEER_RECORD_LENGTH 512
 #define LIBTEER_DEFAULT_UID 1000
 #define LIBTEER_DEFAULT_GID 1000

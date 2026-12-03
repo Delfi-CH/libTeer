@@ -1,7 +1,10 @@
-#include "../../include/libTeer.h"
-#include "../../include/libTeer/compress.h"
-#include "../../include/libTeer/private.h"
-#include <zstd.h>
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
+
+#ifdef ENABLE_ZSTD
+
+#include ZSTD_HEADER
 #include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -233,3 +236,4 @@ int libTeer_zstd_compress_file(const char *infile, const char *outfile, int comp
 
     return result;
 }
+#endif

@@ -1,7 +1,10 @@
-#include "../../include/libTeer.h"
-#include "../../include/libTeer/compress.h"
-#include "../../include/libTeer/private.h"
-#include <bzlib.h>
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
+
+#ifdef ENABLE_BZIP2
+
+#include BZIP2_HEADER
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -250,3 +253,4 @@ LibTeer_Generic_Data_Buffer *libTeer_bzip2_decompress_buffer(const char *filenam
     dbuf->length = data_length;
     return dbuf;
 }
+#endif

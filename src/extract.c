@@ -1,6 +1,6 @@
-#include "../include/libTeer.h"
-#include "../include/libTeer/private.h"
-#include "../include/libTeer/compress.h"
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <stdio.h>

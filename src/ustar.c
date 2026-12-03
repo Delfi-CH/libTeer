@@ -1,7 +1,8 @@
 #define _XOPEN_SOURCE 500
 
-#include "../include/libTeer/private.h"
-#include "../include/libTeer.h"
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
 #include <stdlib.h>
 #include <stddef.h>
 #include <stdio.h>

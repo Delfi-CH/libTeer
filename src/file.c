@@ -3,8 +3,9 @@
 #include <stdio.h>
 #include <libgen.h>
 #include <stdbool.h>
-#include "../include/libTeer.h"
-#include "../include/libTeer/compress.h"
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
 
 char *get_file_extension(char *filename)
 {

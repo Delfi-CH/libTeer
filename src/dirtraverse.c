@@ -4,7 +4,9 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include "../include/libTeer/private.h"
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
 
 static int list_count = 0;
 

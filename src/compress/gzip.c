@@ -1,7 +1,10 @@
-#include "../../include/libTeer.h"
-#include "../../include/libTeer/compress.h"
-#include "../../include/libTeer/private.h"
-#include <zlib.h>
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
+
+#ifdef ENABLE_GZIP
+
+#include ZLIB_HEADER
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -120,3 +123,4 @@ int libTeer_gzip_compress_file(const char *infile, const char *outfile)
 
     return result;
 }
+#endif

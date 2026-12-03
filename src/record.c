@@ -1,7 +1,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "../include/libTeer.h"
+#include "libTeer.h"
+#include "compress.h"
+#include "private.h"
 
 char *read_single_record(FILE *tarball)
 {
