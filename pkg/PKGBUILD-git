@@ -18,12 +18,23 @@ pkgver() {
     printf 'r%s.%s' \
         "$(git rev-list --count HEAD)" \
         "$(git rev-parse --short HEAD)"
+    cc configure.c -o configure
+    ./configure \
+    --enable-compression \
+    --disable-static \
+    --version "$pkgver" \
+    --compiler-family gcc \
+    --use-system-zlib \
+    --use-system-bz2 \
+    --use-system-lzma \
+    --use-system-zstd \
+    --force
     cc nob.c -o nob
 }
 
 build() {
     cd "$pkgname"
-    ./nob --enable-compression --enable-shared --disable-static --cc gcc
+    ./nob
 }
 
 package() {

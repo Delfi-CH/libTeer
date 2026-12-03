@@ -1,5 +1,5 @@
 pkgname=libTeer
-pkgver=0.8.5
+pkgver=0.8.6
 pkgrel=1
 pkgdesc="Library for handleing tarballs"
 arch=('x86_64')
@@ -15,12 +15,23 @@ sha256sums=('SKIP')
 
 prepare() {
     cd "$pkgname"-"$pkgver"
+    cc configure.c -o configure
+    ./configure \
+    --enable-compression \
+    --disable-static \
+    --version "$pkgver" \
+    --compiler-family gcc \
+    --use-system-zlib \
+    --use-system-bz2 \
+    --use-system-lzma \
+    --use-system-zstd \
+    --force
     cc nob.c -o nob
 }
 
 build() {
     cd "$pkgname"-"$pkgver"
-    ./nob --enable-compression --enable-shared --disable-static --cc gcc --version "$pkgver"
+    ./nob
 }
 
 package() {
