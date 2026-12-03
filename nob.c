@@ -295,7 +295,6 @@ int main(int argc, char **argv)
     flag_list_append(const char *, &cflags, "-I./"INCLUDEDIR);
     flag_list_append(const char *, &cflags, "-I./"INCLUDEDIR"/thirdparty");
     flag_list_append(const char *, &cflags, "-I./"INCLUDEDIR"/libTeer");
-    flag_list_append(const char *, &cflags, temp_sprintf("-DLIBTEER_VERSION_STRING=\"%s\"", LIBTEER_VERSION_STRING));
     flag_list_append(const char *, &cflags, "-c");
     flag_list_var(&cflags, "-cflags", "Additional Flags passed to the C Compiler");
 
@@ -423,22 +422,22 @@ int main(int argc, char **argv)
     }
     Flag_List ldflags = {0};
     if (do_shared && do_gzip) {
-        flag_list_append(const char *, &cflags, GZIP_SHARED_PATH);
+        flag_list_append(const char *, &cflags, temp_sprintf("-L%s", GZIP_SHARED_PATH));
         flag_list_append(const char *, &ldflags, "-lz");
     }
 
     if (do_shared && do_zstd) {
-        flag_list_append(const char *, &cflags, ZSTD_SHARED_PATH);
+        flag_list_append(const char *, &cflags, temp_sprintf("-L%s", ZSTD_SHARED_PATH));
         flag_list_append(const char *, &ldflags, "-lzstd");
     }
 
     if (do_shared && do_bzip2) {
-        flag_list_append(const char *, &cflags, BZIP2_SHARED_PATH);
+        flag_list_append(const char *, &cflags, temp_sprintf("-L%s", BZIP2_SHARED_PATH));
         flag_list_append(const char *, &ldflags, "-lbz2");
     }
 
     if (do_shared && do_xz) {
-        flag_list_append(const char *, &cflags, XZ_SHARED_PATH);
+        flag_list_append(const char *, &cflags, temp_sprintf("-L%s", XZ_SHARED_PATH));
         flag_list_append(const char *, &ldflags, "-llzma");
     }
 
