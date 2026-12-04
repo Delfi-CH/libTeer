@@ -14,11 +14,8 @@
 // Includes
 
 #include <stddef.h>
+#include <stdbool.h>
 #include <stdio.h>
-
-// macros
-
-#define eprintf(...) fprintf(stderr, __VA_ARGS__)
 
 // Enums
 
@@ -124,6 +121,9 @@ typedef struct archive {
     size_t file_count;
 } LibTeer_Archive;
 
+/*
+    Wrapper around char* with additional size argument.
+*/
 typedef struct data_buffer {
     char *data;
     size_t length;
@@ -137,19 +137,25 @@ typedef struct data_buffer {
 char *libTeer_get_version();
 
 /*
-    Get a list of files in an archive.
+    Get a list of files in an archive from a filename.
     The resulting LibTeer_Filelist has to be freed with 'free_directory_list(LibTeer_Filelist *list)'
     If compression_mode is set to 0/AUTO_COMPRESSION, the mode will be determined by the extension of the filename.
-    Returns 0 on success, -2 on unsupported compression mode / file type and anything else on failiure.
+    Returns a pointer to a structure on success and NULL on failiure.
 */
 LibTeer_Filelist *libTeer_list_files(const char *archive_name, LibTeer_Compression_Mode compression_mode);
 
 /*
-    Get a list of files in an archive.
+    Get a list of files in an archive from a filename.
     The resulting LibTeer_Filelist has to be freed with 'free_directory_list(LibTeer_Filelist *list)'
-    Returns 0 on success and anything else on failiure.
+    Returns a pointer to a structure on success and NULL on failiure.
 */
 LibTeer_Filelist *libTeer_basic_list_files(const char *archive_name);
+
+/*
+    Get a list of files in an archive from a structure.
+    Returns a pointer to a structure on success and NULL on failiure.
+*/
+LibTeer_Filelist *libTeer_list_files_from_archive(LibTeer_Archive *archive);
 
 /*
     Append file to archive.
@@ -235,18 +241,46 @@ int libTeer_delete(const char *archive_name, const char *filename, LibTeer_Compr
 int libTeer_basic_delete(const char *archive_name, const char *filename);
 
 /*
-    Free a filelist datastructure
+    Free a filelist datastructure.
 */
 void libTeer_free_directory_list(LibTeer_Filelist *list);
 
+/*
+    Parse a generic data buffer to an archive data structure.
+    Returns a pointer to the structure which has to be free'd with libTeer_free_archive_structure() or NULL on an error.
+*/
 LibTeer_Archive *libTeer_raw_data_to_archive_structure(LibTeer_Generic_Data_Buffer *data, LibTeer_Compression_Mode compression_mode);
 
+/*
+    Free a archive datastructure.
+*/
 void libTeer_free_archive_structure(LibTeer_Archive *archive);
 
+/*
+    Print the contens of an archive data structure.
+*/
 void libTeer_print_archive_structure(LibTeer_Archive *archive);
 
+/*
+    Converts a format enum to a string.
+*/
 char *libTeer_file_format_enum_to_string(LibTeer_File_Format format);
 
+/*
+    Converts a compression mode enum to a string.
+*/
 char *libTeer_compression_mode_enum_to_string(LibTeer_Compression_Mode compression_mode);
+
+/*
+    Check if the library was compiled with support for this compression algorythm.
+    AUTO_COMRPRESSION always returns false.
+*/
+bool libTeer_has_compression_mode(LibTeer_Compression_Mode compression_mode);
+
+/*
+    Check if the library was compiled with support for this format.
+    AUTO_FORMAT always returns false.
+*/
+bool libTeer_has_format(LibTeer_File_Format format);
 
 #endif

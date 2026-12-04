@@ -8,6 +8,8 @@
 #include "../libTeer.h"
 #include "../libTeer/compress.h"
 
+#define eprintf(...) fprintf(stderr, __VA_ARGS__)
+
 // Structs
 
 struct ustar_filebuf {

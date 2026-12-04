@@ -127,3 +127,51 @@ LibTeer_Filelist *libTeer_list_files(const char *archive_name, LibTeer_Compressi
 
     return NULL;
 }
+
+LibTeer_Filelist *libTeer_list_files_from_archive(LibTeer_Archive *archive) {
+    if (archive == NULL) return NULL;
+    LibTeer_Filelist *filellist = malloc(sizeof(LibTeer_Filelist));
+    if (filellist == NULL) {
+        return NULL;
+    }
+
+    filellist->length = archive->file_count;
+    filellist->data = calloc(filellist->length, sizeof(char *));
+    if (filellist->data == NULL && filellist->length > 0) {
+        free(filellist);
+        return NULL;
+    }
+
+    for (size_t i = 0; i < archive->file_count; i++) {
+        char path[257];
+
+        switch (archive->format)
+        {
+        case USTAR: {
+            if (archive->files[i].header.as.ustar ->filename_prefix[0] != '\0') {
+            snprintf(path, sizeof(path), "%s/%s",
+                     archive->files[i].header.as.ustar->filename_prefix,
+                     archive->files[i].header.as.ustar->file_path);
+            } else {
+                snprintf(path, sizeof(path), "%s",
+                    archive->files[i].header.as.ustar->file_path);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+
+        filellist->data[i] = strdup(path);
+
+        if (filellist->data[i] == NULL) {
+            for (int j = 0; j < i; j++) {
+                free(filellist->data[j]);
+            }
+            free(filellist->data);
+            free(filellist);
+            return NULL;
+        }
+    }
+    return filellist;
+}
