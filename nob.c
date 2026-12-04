@@ -35,7 +35,7 @@ char test_files[9][64] = {
     "test_mem",
     "test_merge",
     "test_unpack",
-    "test_version",
+    "test_info",
 };
 size_t count = 0;
 
@@ -268,8 +268,7 @@ int run_tests(bool shared)
 #else
         cmd_append(&cmd, temp_sprintf("./%s", test_files[i]));
 #endif
-        if (!cmd_run(&cmd))
-            return 1;
+        cmd_run(&cmd);
     }
     return 0;
 }

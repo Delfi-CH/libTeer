@@ -689,7 +689,7 @@ int main(int argc, char **argv) {
 
     bool *help = flag_bool("-help", false, "Print this message and exit.");
     bool *force = flag_bool("-force", false, "Forcefully overwrite configuration.");
-    bool *enable_compression = flag_bool("-enable-compression", true, "Build the library with all compression libraries. Overwrites all other compression flags.");
+    bool *enable_compression = flag_bool("-enable-compression", false, "Build the library with all compression libraries. Overwrites all other compression flags.");
     bool *disable_compression = flag_bool("-disable-compression", false, "Build the library without any compression libraries. Overwrites all other compression flags.");
     bool *enable_shared = flag_bool("-enable-shared", true, "Build a shared library.");
     bool *disable_shared = flag_bool("-disable-shared", false, "Dont build a shared library.");
@@ -771,6 +771,7 @@ int main(int argc, char **argv) {
         conf.enable_lzma = true;
         conf.enable_zstd = true;
     }
+    
     if (*disable_shared)
     {
         conf.do_shared = false;
