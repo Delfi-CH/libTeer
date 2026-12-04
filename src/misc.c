@@ -77,7 +77,7 @@ void libTeer_print_archive_structure(LibTeer_Archive *archive) {
     for (size_t i = 0; i < archive->file_count; i++) {
         switch (archive->files[i].header.format)
         {
-        case USTAR:
+        case USTAR: {
             char path[257] = {0};
             if (archive->files[i].header.as.ustar->filename_prefix[0] != '\0') {
                 snprintf(path, sizeof(path), "%s/%s",archive->files[i].header.as.ustar->filename_prefix, archive->files[i].header.as.ustar->file_path);
@@ -86,6 +86,7 @@ void libTeer_print_archive_structure(LibTeer_Archive *archive) {
             }
             printf("File: %s\n", path);
             break;
+        }
         default:
             printf("Header type unknwon!\n");   
             break;

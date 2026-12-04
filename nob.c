@@ -4,19 +4,19 @@
 #include "include/config.h"
 
 #ifndef GZIP_SHARED_PATH
-#define GZIP_SHARED_PATH ""
+#define GZIP_SHARED_PATH "."
 #endif
 
 #ifndef XZ_SHARED_PATH
-#define XZ_SHARED_PATH ""
+#define XZ_SHARED_PATH "."
 #endif
 
 #ifndef BZIP2_SHARED_PATH
-#define BZIP2_SHARED_PATH ""
+#define BZIP2_SHARED_PATH "."
 #endif
 
 #ifndef ZSTD_SHARED_PATH
-#define ZSTD_SHARED_PATH ""
+#define ZSTD_SHARED_PATH "."
 #endif
 
 #define NOB_IMPLEMENTATION
