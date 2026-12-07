@@ -693,8 +693,8 @@ int main(int argc, char **argv) {
     bool *disable_compression = flag_bool("-disable-compression", false, "Build the library without any compression libraries. Overwrites all other compression flags.");
     bool *enable_shared = flag_bool("-enable-shared", true, "Build a shared library.");
     bool *disable_shared = flag_bool("-disable-shared", false, "Dont build a shared library.");
-    bool *enable_static = flag_bool("-enable-static", true, "Build a static library.");
-    bool *disable_static = flag_bool("-disable-static", false, "Dont build a static library.");
+    bool *enable_static = flag_bool("-enable-static", false, "Build a static library.");
+    bool *disable_static = flag_bool("-disable-static", true, "Dont build a static library.");
 
     flag_str_var(&conf.version, "-version", "git", "Set the library version.");
     char **compiler = flag_str("-compiler-family", "cc", "Set the compiler family (available values: cc, gcc, clang, mingw-gcc, msvc, cl).");
