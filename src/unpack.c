@@ -176,7 +176,7 @@ int libTeer_unpack(const char *filename, const char *directory, LibTeer_Compress
 
     if (compression_mode == 0) {
         used_mode = get_mode_from_filename(filename);
-        if (used_mode == -1) {
+        if (used_mode == COMPRESSION_MODE_SIZE) {
             rc = -2;
             return rc;
         }

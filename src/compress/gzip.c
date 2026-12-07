@@ -97,7 +97,7 @@ int libTeer_gzip_compress_file(const char *infile, const char *outfile)
         }
     }
 
-    if (read < 0)
+    if (read <= 0)
     {
         int errnum;
         eprintf("Compression failed: %s\n",

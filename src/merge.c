@@ -177,7 +177,7 @@ int libTeer_merge(const char *source, const char *target, LibTeer_Compression_Mo
 
     if (source_compression_mode == 0) {
         source_used_mode = get_mode_from_filename(source);
-        if (source_used_mode == -1) {
+        if (source_used_mode == COMPRESSION_MODE_SIZE) {
             rc = -2;
             return rc;
         }
@@ -194,7 +194,7 @@ int libTeer_merge(const char *source, const char *target, LibTeer_Compression_Mo
 
     if (target_used_mode == 0) {
         target_used_mode = get_mode_from_filename(target);
-        if (target_used_mode == -1) {
+        if (target_used_mode == COMPRESSION_MODE_SIZE) {
             rc = -2;
             return rc;
         }

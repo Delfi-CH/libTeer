@@ -200,7 +200,7 @@ struct ustar_filebuf *file_to_ustar_buffer(const char *filename)
     unsigned int checksum = 0;
     memset(header->checksum, ' ', sizeof(header->checksum));
     const unsigned char *bytes = (const unsigned char *)header;
-    for (int i = 0; i < sizeof(*header); i++)
+    for (size_t i = 0; i < sizeof(*header); i++)
     {
         checksum += bytes[i];
     }

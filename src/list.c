@@ -68,7 +68,7 @@ LibTeer_Filelist *libTeer_list_files(const char *archive_name, LibTeer_Compressi
 
     if (compression_mode == 0) {
         used_mode = get_mode_from_filename(archive_name);
-        if (used_mode == -1) {
+        if (used_mode == COMPRESSION_MODE_SIZE) {
             return NULL;
         }
     } else {
@@ -165,7 +165,7 @@ LibTeer_Filelist *libTeer_list_files_from_archive(LibTeer_Archive *archive) {
         filellist->data[i] = strdup(path);
 
         if (filellist->data[i] == NULL) {
-            for (int j = 0; j < i; j++) {
+            for (size_t j = 0; j < i; j++) {
                 free(filellist->data[j]);
             }
             free(filellist->data);

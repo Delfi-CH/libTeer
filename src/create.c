@@ -33,7 +33,7 @@ int libTeer_basic_create(const char *directory, const char *output)
         return 1;
     }
 
-    for (int i = 0; i < list->length; i++)
+    for (size_t i = 0; i < list->length; i++)
     {
         struct ustar_filebuf *fbuf = file_to_ustar_buffer(list->data[i]);
         if (fbuf == NULL)
@@ -125,7 +125,7 @@ int libTeer_create(const char *directory, const char *output, LibTeer_Compressio
 
     if (compression_mode == 0) {
         used_mode = get_mode_from_filename(output);
-        if (used_mode == -1) {
+        if (used_mode == COMPRESSION_MODE_SIZE) {
             rc = -2;
             return rc;
         }

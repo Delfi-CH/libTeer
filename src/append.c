@@ -242,7 +242,7 @@ int libTeer_append(const char *archive_name, const char *filename, LibTeer_Compr
     if (compression_mode == 0)
     {
         used_mode = get_mode_from_filename(archive_name);
-        if (used_mode == -1)
+        if (used_mode == COMPRESSION_MODE_SIZE)
         {
             rc = -2;
             return rc;

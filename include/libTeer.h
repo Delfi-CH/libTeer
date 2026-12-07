@@ -105,7 +105,7 @@ typedef struct generic_header {
 typedef struct filellist
 {
     char **data;
-    int length;
+    size_t length;
 } LibTeer_Filelist;
 
 typedef struct file {

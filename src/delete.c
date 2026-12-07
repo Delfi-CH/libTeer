@@ -52,7 +52,7 @@ int libTeer_basic_delete(const char *archive_name, const char *filename)
     size_t deleted_record_begins = 0;
     size_t deleted_record_count = 0;
     bool is_target_record = false;
-    for (int i = 0; i < initial_record_count; i++)
+    for (size_t i = 0; i < initial_record_count; i++)
     {
         char *buf = read_single_record(archive);
         if (buf == NULL)
@@ -117,7 +117,7 @@ int libTeer_basic_delete(const char *archive_name, const char *filename)
     }
 
     size_t copied = 0;
-    for (int i = 0; i < initial_record_count; i++) {
+    for (size_t i = 0; i < initial_record_count; i++) {
         if (i >= deleted_record_begins && i < deleted_record_end) {
             deleted_record_count++;
             continue;
@@ -144,7 +144,7 @@ int libTeer_basic_delete(const char *archive_name, const char *filename)
         return 1;
     }
 
-    for (int i = 0; i < final_record_count; i++) {
+    for (size_t i = 0; i < final_record_count; i++) {
         size_t written = fwrite(final_records[i].data, LIBTEER_RECORD_LENGTH, 1, archive);
         if (written != LIBTEER_RECORD_LENGTH && written != 1) {
             #ifdef _WIN32
@@ -177,7 +177,7 @@ int libTeer_delete(const char *archive_name, const char *filename, LibTeer_Compr
     if (compression_mode == 0)
     {
         used_mode = get_mode_from_filename(archive_name);
-        if (used_mode == -1)
+        if (used_mode == COMPRESSION_MODE_SIZE)
         {
             rc = -2;
             return rc;

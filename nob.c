@@ -290,6 +290,7 @@ int main(int argc, char **argv)
     Flag_List cflags = {0};
     flag_list_append(const char *, &cflags, "-Wall");
     flag_list_append(const char *, &cflags, "-Werror");
+    flag_list_append(const char *, &cflags, "-Wextra");
     flag_list_append(const char *, &cflags, "-pedantic");
     flag_list_append(const char *, &cflags, "-I./"INCLUDEDIR);
     flag_list_append(const char *, &cflags, "-I./"INCLUDEDIR"/thirdparty");
