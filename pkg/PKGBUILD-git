@@ -25,10 +25,6 @@ pkgver() {
     --disable-static \
     --version "git" \
     --compiler-family gcc \
-    --use-system-zlib \
-    --use-system-bz2 \
-    --use-system-lzma \
-    --use-system-zstd \
     --force
     cc nob.c -o nob
 }
