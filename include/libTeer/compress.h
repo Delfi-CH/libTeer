@@ -24,7 +24,9 @@ int libTeer_bzip2_decompress_file(const char *infile, const char *outfile);
 /*
 decompresses filename, returns decompressed buffer or NULL on error.
 */
-LibTeer_Generic_Data_Buffer *libTeer_bzip2_decompress_buffer(const char *filename);
+LibTeer_Generic_Data_Buffer *bzip2_decompress_file_to_buffer(const char *filename);
+
+bool bzip2_compress_buffer_to_file(LibTeer_Generic_Data_Buffer *data, const char *filename, int compression_level, int work_factor);
 
 /*
 compresses infile to outfile.
@@ -41,6 +43,9 @@ compresses infile to outfile.
 */
 int libTeer_gzip_compress_file(const char *infile, const char *outfile);
 
+LibTeer_Generic_Data_Buffer *gzip_decompress_file_to_buffer(const char *filename);
+bool gzip_compress_buffer_to_file(LibTeer_Generic_Data_Buffer *data, const char *filename);
+
 /*
 decompresses infile to outfile.
 */
@@ -51,6 +56,9 @@ compresses infile to outfile.
 */
 int libTeer_xz_compress_file(const char *infile, const char *outfile, int compression_level);
 
+LibTeer_Generic_Data_Buffer *xz_decompress_file_to_buffer(const char *filename);
+bool xz_compress_buffer_to_file(LibTeer_Generic_Data_Buffer *data, const char *filename, int compression_level);
+
 /*
 decompresses infile to outfile.
 */
@@ -60,6 +68,9 @@ int libTeer_zstd_decompress_file(const char *infile, const char *outfile);
 compresses infile to outfile.
 */
 int libTeer_zstd_compress_file(const char *infile, const char *outfile, int compression_level);
+
+LibTeer_Generic_Data_Buffer *zstd_decompress_file_to_buffer(const char *filename);
+bool zstd_compress_buffer_to_file(LibTeer_Generic_Data_Buffer *data, const char *filename, int compression_level);
 
 void free_decompressed_buffer(LibTeer_Generic_Data_Buffer *buffer);
 
